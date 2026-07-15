@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FoodRush – Delivery Time Estimator</title>
+  <meta name="description" content="Compare real-time food delivery estimates across Zomato, Swiggy, Zepto, Blinkit and more. Enter your location, distance and traffic to find the fastest delivery."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="logo-badge">⚡</div>
+      <h1>FoodRush</h1>
+      <p class="tagline">Compare delivery times across all major apps — instantly.</p>
+    </div>
+    <div class="step-indicator">
+      <div class="step active" id="step-dot-1"><span>1</span><label>Pick Food</label></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-dot-2"><span>2</span><label>Location</label></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-dot-3"><span>3</span><label>Results</label></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-dot-4"><span>4</span><label>Summary</label></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- STEP 1: FOOD SELECTION -->
+    <section class="panel" id="panel-food">
+      <h2 class="panel-title">🍽️ What are you craving?</h2>
+      <p class="panel-sub">Select a food item to get started</p>
+      <div class="search-bar-wrap">
+        <input type="text" id="food-search" placeholder="Search food items…" autocomplete="off"/>
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="category-filters" id="category-filters"></div>
+      <div class="food-grid" id="food-grid"></div>
+      <button class="btn-primary" id="btn-next-location" disabled>Continue to Location →</button>
+    </section>
+
+    <!-- STEP 2: LOCATION & CONDITIONS -->
+    <section class="panel hidden" id="panel-location">
+      <h2 class="panel-title">📍 Set Your Location</h2>
+      <p class="panel-sub">Help us calculate accurate delivery times</p>
+
+      <div class="selected-food-chip" id="selected-food-chip"></div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="location-input">Your Location / Area</label>
+          <input type="text" id="location-input" placeholder="e.g. Connaught Place, Delhi" autocomplete="off"/>
+        </div>
+
+        <div class="form-group">
+          <label for="distance-slider">Distance from Restaurant</label>
+          <div class="slider-row">
+            <input type="range" id="distance-slider" min="0.5" max="20" step="0.5" value="3"/>
+            <span class="slider-val" id="distance-val">3.0 km</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Traffic Level</label>
+          <div class="traffic-selector" id="traffic-selector">
+            <button class="traffic-btn active" data-level="low">
+              <span class="traffic-icon">🟢</span>
+              <span>Low</span>
+            </button>
+            <button class="traffic-btn" data-level="medium">
+              <span class="traffic-icon">🟡</span>
+              <span>Medium</span>
+            </button>
+            <button class="traffic-btn" data-level="high">
+              <span class="traffic-icon">🔴</span>
+              <span>High</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-back-food">← Back</button>
+        <button class="btn-primary" id="btn-estimate">⚡ Find Fastest Delivery</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: RESULTS -->
+    <section class="panel hidden" id="panel-results">
+      <div class="results-header">
+        <div>
+          <h2 class="panel-title">🚀 Delivery Estimates</h2>
+          <p class="panel-sub" id="results-summary-text"></p>
+        </div>
+        <button class="btn-secondary sm" id="btn-reset">↺ New Order</button>
+      </div>
+
+      <div class="results-controls">
+        <div class="search-bar-wrap sm">
+          <input type="text" id="app-search" placeholder="Search delivery apps…" autocomplete="off"/>
+          <span class="search-icon">🔍</span>
+        </div>
+        <div class="sort-wrap">
+          <label for="sort-select">Sort by</label>
+          <select id="sort-select">
+            <option value="fastest">⚡ Fastest</option>
+            <option value="slowest">🐢 Slowest</option>
+            <option value="rating">⭐ Rating</option>
+            <option value="fee">💰 Lowest Fee</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="app-cards" id="app-cards"></div>
+
+      <p class="disclaimer">* Estimates are approximations based on distance, traffic, and historical data. Actual times may vary.</p>
+    </section>
+
+    <!-- STEP 4: ORDER SUMMARY -->
+    <section class="panel hidden" id="panel-summary">
+      <div class="summary-back-row">
+        <button class="btn-secondary sm" id="btn-back-results">← Back to Results</button>
+      </div>
+
+      <div class="summary-hero" id="summary-hero">
+        <div class="summary-app-badge" id="summary-app-badge"></div>
+        <div>
+          <div class="summary-app-name" id="summary-app-name"></div>
+          <div class="summary-tagline" id="summary-tagline"></div>
+        </div>
+        <div class="summary-eta-pill" id="summary-eta-pill"></div>
+      </div>
+
+      <div class="summary-grid">
+
+        <div class="summary-card">
+          <div class="summary-card-title">🍽️ Your Order</div>
+          <div class="summary-item" id="sum-food-name"></div>
+          <div class="summary-item" id="sum-category"></div>
+          <div class="summary-item" id="sum-location"></div>
+          <div class="summary-item" id="sum-distance"></div>
+          <div class="summary-item" id="sum-traffic"></div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-title">⏱️ Delivery Timeline</div>
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="tl-dot tl-prep"></div>
+              <div class="tl-content">
+                <div class="tl-label">Preparation</div>
+                <div class="tl-val" id="tl-prep"></div>
+              </div>
+            </div>
+            <div class="tl-bar"></div>
+            <div class="timeline-step">
+              <div class="tl-dot tl-dispatch"></div>
+              <div class="tl-content">
+                <div class="tl-label">Dispatch</div>
+                <div class="tl-val" id="tl-dispatch"></div>
+              </div>
+            </div>
+            <div class="tl-bar"></div>
+            <div class="timeline-step">
+              <div class="tl-dot tl-transit"></div>
+              <div class="tl-content">
+                <div class="tl-label">Transit</div>
+                <div class="tl-val" id="tl-transit"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-card summary-cost-card">
+          <div class="summary-card-title">💳 Cost Breakdown</div>
+          <div class="cost-row"><span>Delivery Fee</span><span id="cost-fee"></span></div>
+          <div class="cost-row"><span>Platform Charge</span><span>₹5</span></div>
+          <div class="cost-row cost-total"><span>Estimated Total</span><span id="cost-total"></span></div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-card-title">⭐ App Highlights</div>
+          <div class="highlight-row" id="hl-rating"></div>
+          <div class="highlight-row" id="hl-speed"></div>
+          <div class="highlight-row" id="hl-coverage"></div>
+        </div>
+
+      </div>
+
+      <div class="summary-cta">
+        <button class="btn-primary btn-order" id="btn-place-order">🚀 Place Order on <span id="btn-order-app-name"></span></button>
+        <p class="disclaimer">* This is a time estimator. You'll be redirected to the app to complete your order.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>FoodRush &copy; 2026 &nbsp;·&nbsp; Built for speed 🔥</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
